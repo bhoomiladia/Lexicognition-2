@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyc
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Environment variables
+.env
+
+# Uploaded files and sessions
+uploads/*
+!uploads/.gitkeep
+sessions/*
+!sessions/.gitkeep
+
+# Logs
+*.log
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Paper-qa cache
+.paperqa/
+
+# IDE
+.vscode/
+.idea/
