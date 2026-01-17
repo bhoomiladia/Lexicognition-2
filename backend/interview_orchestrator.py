@@ -49,6 +49,8 @@ class InterviewSession:
     current_question_idx: int = 0
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     completed_at: Optional[str] = None
+    status: str = 'new'  # 'new', 'processing', 'ready', 'failed'
+    error: Optional[str] = None
     
     @property
     def is_complete(self) -> bool:
@@ -73,8 +75,7 @@ class InterviewSession:
         scores = [a.score for a in self.answers if a.score is not None]
         return sum(scores) / len(scores) if scores else 0.0
     
-    def to_dict(self) -> dict:
-        """Convert session to dictionary for JSON serialization."""
+    def to_dict(self):
         return {
             "session_id": self.session_id,
             "paper_path": self.paper_path,
@@ -85,7 +86,7 @@ class InterviewSession:
             "created_at": self.created_at,
             "completed_at": self.completed_at,
             "is_complete": self.is_complete,
-            "total_score": self.total_score,
+            "total_questions": len(self.questions),
             "average_score": self.average_score,
         }
     
@@ -151,37 +152,20 @@ class InterviewOrchestrator:
     async def create_session(
         self, 
         paper_path: str, 
-        paper_title: str,
-        questions: List[Question]
+        paper_title: str
     ) -> InterviewSession:
-        """
-        Create a new interview session.
-        
-        Args:
-            paper_path: Path to the PDF paper
-            paper_title: Title of the paper
-            questions: List of 5 generated questions
-            
-        Returns:
-            New InterviewSession instance
-        """
+        """Create skeleton session before question generation"""
         session_id = str(uuid.uuid4())
         
         session = InterviewSession(
             session_id=session_id,
             paper_path=paper_path,
             paper_title=paper_title,
-            questions=questions,
+            questions=[],
+            status='processing'
         )
         
-        # Initialize PaperQA2 Docs for this session
-        docs = Docs()
-        await docs.aadd(paper_path, settings=self.settings, use_doc_details=False)
-        self._docs_cache[session_id] = docs
-        
-        # Save session
         self._save_session(session)
-        
         return session
     
     def get_session(self, session_id: str) -> Optional[InterviewSession]:
